@@ -544,6 +544,9 @@ public class ControlHandler : BaseControlHandler
                 itemTypes = [BaseItemKind.MusicAlbum];
                 isFolder = true;
                 break;
+            case SearchType.MusicArtist:
+                itemTypes = [BaseItemKind.MusicArtist];
+                break;
         }
 
         return folder.GetItems(new InternalItemsQuery
