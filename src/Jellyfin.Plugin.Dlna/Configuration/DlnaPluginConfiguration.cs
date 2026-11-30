@@ -38,4 +38,10 @@ public class DlnaPluginConfiguration : BasePluginConfiguration
     /// Gets or sets the default user account that the dlna server uses.
     /// </summary>
     public Guid? DefaultUserId { get; set; }
+
+    /// <summary>
+    /// Gets or sets a value indicating whether Sonos device names are reformatted.
+    /// When enabled, a name like "IP - Model - RINCON_xxx Room" is shown as "Room - Model - IP".
+    /// </summary>
+    public bool FormatSonosDeviceNames { get; set; }
 }
