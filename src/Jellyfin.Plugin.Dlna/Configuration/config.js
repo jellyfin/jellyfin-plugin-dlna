@@ -10,6 +10,7 @@ const DlnaConfigurationPage = {
                 page.querySelector('#dlnaBlastAlive').checked = config.BlastAliveMessages;
                 page.querySelector('#dlnaAliveInterval').value = parseInt(config.AliveMessageIntervalSeconds) || this.defaultAliveInterval;
                 page.querySelector('#dlnaMatchedHost').checked = config.SendOnlyMatchedHost;
+                page.querySelector('#dlnaFormatSonosNames').checked = config.FormatSonosDeviceNames;
 
                 ApiClient.getUsers()
                     .then(function(users){
@@ -41,6 +42,7 @@ const DlnaConfigurationPage = {
                     config.BlastAliveMessages = page.querySelector('#dlnaBlastAlive').checked;
                     config.AliveMessageIntervalSeconds = parseInt(page.querySelector('#dlnaAliveInterval').value) || this.defaultAliveInterval;
                     config.SendOnlyMatchedHost = page.querySelector('#dlnaMatchedHost').checked;
+                    config.FormatSonosDeviceNames = page.querySelector('#dlnaFormatSonosNames').checked;
                     
                     let selectedUser = page.querySelector('#dlnaSelectUser').value;
                     config.DefaultUserId = selectedUser.length > 0 ? selectedUser : null;

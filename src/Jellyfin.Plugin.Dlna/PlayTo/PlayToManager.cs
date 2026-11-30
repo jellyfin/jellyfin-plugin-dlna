@@ -2,6 +2,7 @@ using System;
 using System.Globalization;
 using System.Linq;
 using System.Net.Http;
+using System.Text.RegularExpressions;
 using System.Threading;
 using System.Threading.Tasks;
 using Jellyfin.Data.Events;
@@ -22,7 +23,7 @@ namespace Jellyfin.Plugin.Dlna.PlayTo;
 /// <summary>
 /// Defines the <see cref="PlayToManager" />.
 /// </summary>
-public sealed class PlayToManager : IDisposable
+public sealed partial class PlayToManager : IDisposable
 {
     private readonly ILogger _logger;
     private readonly ISessionManager _sessionManager;
@@ -257,7 +258,9 @@ public sealed class PlayToManager : IDisposable
                 return;
             }
 
-            string deviceName = device.Properties.Name;
+            string deviceName = DlnaPlugin.Instance.Configuration.FormatSonosDeviceNames
+                ? FormatSonosDeviceName(device.Properties.Name)
+                : device.Properties.Name;
 
             _sessionManager.UpdateDeviceName(sessionInfo.Id, deviceName);
 
@@ -330,4 +333,34 @@ public sealed class PlayToManager : IDisposable
 
         _disposed = true;
     }
+
+    /// <summary>
+    /// Reformats Sonos names "IP - Model - RINCON_xxx Room" to "Room - Model - IP".
+    /// Names that do not match this pattern are returned unchanged.
+    /// </summary>
+    /// <param name="name">The name reported by the device.</param>
+    /// <returns>The display name.</returns>
+    private static string FormatSonosDeviceName(string name)
+    {
+        if (string.IsNullOrEmpty(name))
+        {
+            return name;
+        }
+
+        var match = SonosNameRegex().Match(name);
+        if (!match.Success)
+        {
+            return name;
+        }
+
+        return string.Format(
+            CultureInfo.InvariantCulture,
+            "{0} - {1} - {2}",
+            match.Groups["room"].Value,
+            match.Groups["model"].Value,
+            match.Groups["ip"].Value);
+    }
+
+    [GeneratedRegex(@"^(?<ip>\d{1,3}(?:\.\d{1,3}){3}) - (?<model>.+?) - RINCON_[0-9A-Fa-f]+ (?<room>.+)$")]
+    private static partial Regex SonosNameRegex();
 }
