@@ -99,6 +99,11 @@ public class SearchCriteria
             return SearchType.MusicAlbum;
         }
 
+        if (string.Equals("object.container.person.musicArtist", upnpClass, StringComparison.OrdinalIgnoreCase))
+        {
+            return SearchType.MusicArtist;
+        }
+
         return SearchType.Unknown;
     }
 

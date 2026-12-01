@@ -37,6 +37,7 @@
   <DirectPlayProfiles>
     <DirectPlayProfile container="mp3" audioCodec="mp2,mp3" type="Audio" />
     <DirectPlayProfile container="mp4" audioCodec="mp4" type="Audio" />
+    <DirectPlayProfile container="m4a" type="Audio" />
     <DirectPlayProfile container="aac,wav" type="Audio" />
     <DirectPlayProfile container="flac" audioCodec="flac" type="Audio" />
     <DirectPlayProfile container="asf" audioCodec="wmav2,wmapro,wmavoice" type="Audio" />

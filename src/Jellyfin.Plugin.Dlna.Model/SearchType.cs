@@ -33,5 +33,10 @@ public enum SearchType
     /// <summary>
     /// Music Album.
     /// </summary>
-    MusicAlbum = 5
+    MusicAlbum = 5,
+
+    /// <summary>
+    /// Music Artist.
+    /// </summary>
+    MusicArtist = 6
 }
