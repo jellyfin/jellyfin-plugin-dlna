@@ -8,6 +8,10 @@
     </PropertyGroup>
 
     <ItemGroup>
+      <InternalsVisibleTo Include="Jellyfin.Plugin.Dlna.Tests" />
+    </ItemGroup>
+
+    <ItemGroup>
       <PackageReference Include="Jellyfin.Controller" Version="12.*-*" />
       <PackageReference Include="Jellyfin.Model" Version="12.*-*" />
     </ItemGroup>

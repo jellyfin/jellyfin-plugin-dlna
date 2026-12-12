@@ -453,7 +453,7 @@ public class DidlBuilder
 
         if (mediaSource?.RunTimeTicks.HasValue == true)
         {
-            writer.WriteAttributeString("duration", TimeSpan.FromTicks(mediaSource.RunTimeTicks.Value).ToString("c", CultureInfo.InvariantCulture));
+            writer.WriteAttributeString("duration", DurationFormatter.FormatTicks(mediaSource.RunTimeTicks.Value));
         }
 
         if (filter.Contains("res@size"))
@@ -681,7 +681,7 @@ public class DidlBuilder
 
         if (mediaSource?.RunTimeTicks is not null)
         {
-            writer.WriteAttributeString("duration", TimeSpan.FromTicks(mediaSource.RunTimeTicks.Value).ToString("c", CultureInfo.InvariantCulture));
+            writer.WriteAttributeString("duration", DurationFormatter.FormatTicks(mediaSource.RunTimeTicks.Value));
         }
 
         if (filter.Contains("res@size"))
