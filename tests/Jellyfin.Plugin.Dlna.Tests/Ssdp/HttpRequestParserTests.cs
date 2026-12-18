@@ -6,11 +6,20 @@ using Xunit;
 
 namespace Jellyfin.Plugin.Dlna.Tests.Ssdp;
 
+/// <summary>
+/// Tests for HttpRequestParser in Rssdp, which reads SSDP messages. SSDP uses HTTP request syntax
+/// sent over UDP. Devices send M-SEARCH to look for each other, and NOTIFY to announce that they
+/// have joined (ssdp:alive) or left (ssdp:byebye) the network. The plugin finds renderers such as
+/// Sonos speakers from these messages, so a parsing mistake here can make a device go missing. The
+/// test messages are in SsdpMessages.
+/// </summary>
 public class HttpRequestParserTests
 {
     private static string Header(HttpRequestMessage message, string name)
         => string.Join(",", message.Headers.GetValues(name));
 
+    // An M-SEARCH looking for media renderers. The request target is *, and each header should be
+    // read exactly as sent.
     [Fact]
     public void MSearch_ReadsMethodUriVersionAndHeaders()
     {
@@ -25,6 +34,9 @@ public class HttpRequestParserTests
         Assert.Equal("urn:schemas-upnp-org:device:MediaRenderer:1", Header(message, "ST"));
     }
 
+    // A Sonos style alive announcement. LOCATION is where the plugin fetches the device
+    // description, USN is the device's unique id and CACHE-CONTROL max-age says how long the
+    // announcement stays valid (1800 seconds).
     [Fact]
     public void NotifyAlive_ReadsLocationUsnAndCacheControl()
     {
@@ -37,6 +49,8 @@ public class HttpRequestParserTests
         Assert.Equal(TimeSpan.FromSeconds(1800), message.Headers.CacheControl?.MaxAge);
     }
 
+    // A goodbye announcement, sent when a device leaves the network. The USN says which device
+    // left.
     [Fact]
     public void NotifyByeBye_ReadsNtsAndUsn()
     {
@@ -46,6 +60,7 @@ public class HttpRequestParserTests
         Assert.Equal(SsdpMessages.Usn, Header(message, "USN"));
     }
 
+    // Header names are not case sensitive, so LOCATION and Location are the same header.
     [Fact]
     public void HeaderNames_AreCaseInsensitive()
     {
@@ -54,6 +69,8 @@ public class HttpRequestParserTests
         Assert.Equal(SsdpMessages.Location, Header(message, "Location"));
     }
 
+    // Some devices end lines with a bare line feed instead of a carriage return and line feed. Both
+    // should work.
     [Fact]
     public void LineFeedOnlyTerminators_AreAccepted()
     {
@@ -63,6 +80,7 @@ public class HttpRequestParserTests
         Assert.Equal(SsdpMessages.Usn, Header(message, "USN"));
     }
 
+    // Spaces around a header value are removed.
     [Fact]
     public void ExtraWhitespaceAroundValues_IsTrimmed()
     {
@@ -71,6 +89,8 @@ public class HttpRequestParserTests
         Assert.Equal("ssdp:alive", Header(message, "NTS"));
     }
 
+    // A line that starts with a space continues the header above it, which older HTTP allows. The
+    // parser keeps it as a second value of that header, and the header after it is still read.
     [Fact]
     public void ContinuationLine_IsJoinedToPreviousHeader()
     {
@@ -80,6 +100,7 @@ public class HttpRequestParserTests
         Assert.Equal("ssdp:alive", Header(message, "NTS"));
     }
 
+    // A comma separated header value is split into separate values.
     [Fact]
     public void CommaSeparatedValue_IsSplit()
     {
@@ -88,6 +109,7 @@ public class HttpRequestParserTests
         Assert.Equal(["a", "b"], message.Headers.GetValues("X-TEST").ToArray());
     }
 
+    // A value of two quote marks with nothing between them reads as an empty value.
     [Fact]
     public void EmptyQuotedValue_IsEmpty()
     {
@@ -96,6 +118,9 @@ public class HttpRequestParserTests
         Assert.Equal(string.Empty, Header(message, "X-TEST"));
     }
 
+    // Skipped on purpose: this records a known parser gap. HTTP headers end with a blank line, but
+    // some devices leave it off. The parser then drops the last header, here NTS. Remove the Skip
+    // once the parser is fixed.
     [Fact(Skip = "Known gap: without the closing blank line the last header is dropped (ParseHeaders stops one line early).")]
     public void MissingClosingBlankLine_StillReadsLastHeader()
     {
@@ -104,12 +129,16 @@ public class HttpRequestParserTests
         Assert.Equal("ssdp:alive", Header(message, "NTS"));
     }
 
+    // A null message is a programming error and throws ArgumentNullException.
     [Fact]
     public void Null_Throws()
     {
         Assert.Throws<ArgumentNullException>(() => new HttpRequestParser().Parse(null!));
     }
 
+    // Each row is a message the parser must refuse with an ArgumentException: an empty string, a
+    // message with no line breaks, a first line with only one part, and a version with no HTTP/ in
+    // front.
     [Theory]
     [InlineData("")]
     [InlineData("NOTIFY * HTTP/1.1")]

@@ -4,8 +4,18 @@ using Xunit;
 
 namespace Jellyfin.Plugin.Dlna.Tests.Model;
 
+/// <summary>
+/// Tests for SearchCriteria, which reads the search string a renderer sends with a ContentDirectory
+/// Search request, for example: upnp:class derivedfrom "object.item.audioItem" and dc:title
+/// contains "Blue". The plugin uses three things from it: the kind of item (SearchType), a title to
+/// match (NameContains) and an artist or album name to match (SearchTerm). Everything else in the
+/// string is ignored.
+/// </summary>
 public class SearchCriteriaTests
 {
+    // The upnp:class value picks the kind of item. Both = and derivedfrom work, case doesn't matter
+    // and outer parentheses are allowed. Music artists have no search type of their own, so they
+    // give Unknown, as does *, which means search everything.
     [Theory]
     [InlineData("upnp:class derivedfrom \"object.item.audioItem\"", SearchType.Audio)]
     [InlineData("upnp:class = \"object.item.audioItem.musicTrack\"", SearchType.Audio)]
@@ -23,6 +33,8 @@ public class SearchCriteriaTests
         Assert.Equal(expected, new SearchCriteria(search).SearchType);
     }
 
+    // != means everything except that class, which the plugin can't express, so the class is
+    // ignored.
     [Fact]
     public void ClassNegated_DoesNotSetSearchType()
     {
@@ -31,6 +43,7 @@ public class SearchCriteriaTests
         Assert.Equal(SearchType.Unknown, criteria.SearchType);
     }
 
+    // dc:title contains sets the title filter and leaves the artist and album filter empty.
     [Fact]
     public void TitleContains_SetsNameContains()
     {
@@ -41,6 +54,8 @@ public class SearchCriteriaTests
         Assert.Null(criteria.SearchTerm);
     }
 
+    // upnp:artist, upnp:album, upnp:albumArtist and dc:creator all set the same search term, which
+    // the plugin matches against artist and album names.
     [Theory]
     [InlineData("upnp:artist contains \"Miles Davis\"")]
     [InlineData("upnp:album contains \"Miles Davis\"")]
@@ -54,6 +69,8 @@ public class SearchCriteriaTests
         Assert.Null(criteria.NameContains);
     }
 
+    // Words like and and or, and parentheses, inside quotes are part of the value, not part of the
+    // search logic.
     [Fact]
     public void QuotedValue_KeepsLogicalWordsAndParentheses()
     {
@@ -62,6 +79,8 @@ public class SearchCriteriaTests
         Assert.Equal("Rock (and Roll) or Not", criteria.NameContains);
     }
 
+    // A quote mark inside a value is sent with a backslash in front of it and is read back as a
+    // plain quote mark.
     [Fact]
     public void EscapedQuote_IsUnescaped()
     {
@@ -70,6 +89,7 @@ public class SearchCriteriaTests
         Assert.Equal("Say \"Hi\"", criteria.NameContains);
     }
 
+    // When the string has more than one title test, only the first is used.
     [Fact]
     public void FirstTitleWins()
     {
@@ -78,6 +98,8 @@ public class SearchCriteriaTests
         Assert.Equal("A", criteria.NameContains);
     }
 
+    // Comparisons the plugin can't use (not equal, less than, does not contain) and empty values
+    // leave the title filter unset, so they never match the wrong items.
     [Theory]
     [InlineData("dc:title != \"Blue\"")]
     [InlineData("dc:title < \"Blue\"")]
@@ -88,6 +110,7 @@ public class SearchCriteriaTests
         Assert.Null(new SearchCriteria(search).NameContains);
     }
 
+    // A value with no closing quote is read to the end of the string instead of failing.
     [Fact]
     public void TruncatedValue_IsReadToTheEnd()
     {
@@ -96,6 +119,7 @@ public class SearchCriteriaTests
         Assert.Equal("Blu", criteria.NameContains);
     }
 
+    // Properties the plugin doesn't search on, such as upnp:genre, are ignored.
     [Fact]
     public void UnknownProperty_IsIgnored()
     {
@@ -106,6 +130,7 @@ public class SearchCriteriaTests
         Assert.Null(criteria.SearchTerm);
     }
 
+    // An empty or missing search string is an error.
     [Theory]
     [InlineData("")]
     [InlineData(null)]

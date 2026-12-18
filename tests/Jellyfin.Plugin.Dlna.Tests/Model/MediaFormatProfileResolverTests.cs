@@ -3,8 +3,21 @@ using Xunit;
 
 namespace Jellyfin.Plugin.Dlna.Tests.Model;
 
+/// <summary>
+/// Tests for MediaFormatProfileResolver, which picks the DLNA profile name (DLNA.ORG_PN) for a
+/// file. The name comes from the container and, for some formats, the bitrate, sample rate, channel
+/// count or image size. Renderers such as Sonos check this name to decide whether they can play the
+/// file, so a wrong or missing name can make a track show up but refuse to play.
+/// </summary>
 public class MediaFormatProfileResolverTests
 {
+    // Each row is (container, bitrate, sample rate, channels, expected profile).
+    //
+    // The paired rows check the cut-off points in the resolver. WMA is WMA_BASE up to 192,999 bits
+    // per second and WMA_FULL from 193,000 or when the bitrate is unknown. AAC gets the _320
+    // profile up to 320,000 bits per second. LPCM picks a profile from the sample rate and channel
+    // count, and falls back to 48 kHz stereo when they are unknown. Container names are matched
+    // without regard to case.
     [Theory]
     [InlineData("mp3", null, null, null, MediaFormatProfile.MP3)]
     [InlineData("MP3", 320_000, 44_100, 2, MediaFormatProfile.MP3)]
@@ -30,6 +43,8 @@ public class MediaFormatProfileResolverTests
         Assert.Equal(expected, MediaFormatProfileResolver.ResolveAudioFormat(container, bitrate, frequency, channels));
     }
 
+    // Formats with no DLNA profile give null, and the header is then sent without a DLNA.ORG_PN
+    // part. LPCM at 22,050 Hz has no matching profile either.
     [Theory]
     [InlineData(null, null, null)]
     [InlineData("opus", null, null)]
@@ -40,6 +55,11 @@ public class MediaFormatProfileResolverTests
         Assert.Null(MediaFormatProfileResolver.ResolveAudioFormat(container, null, frequency, channels));
     }
 
+    // Each row is (container, width, height, expected profile).
+    //
+    // JPEG has four size classes: thumbnail up to 160x160, small up to 640x480, medium up to
+    // 1024x768 and large above that. The rows sit on each boundary. When the size is unknown the
+    // resolver assumes small. PNG is a thumbnail at 160x160 or less and large otherwise.
     [Theory]
     [InlineData("jpg", 160, 160, MediaFormatProfile.JPEG_TN)]
     [InlineData("jpeg", 640, 480, MediaFormatProfile.JPEG_SM)]
@@ -56,6 +76,7 @@ public class MediaFormatProfileResolverTests
         Assert.Equal(expected, MediaFormatProfileResolver.ResolveImageFormat(container, width, height));
     }
 
+    // Image formats with no DLNA profile give null.
     [Theory]
     [InlineData("bmp")]
     [InlineData("webp")]
