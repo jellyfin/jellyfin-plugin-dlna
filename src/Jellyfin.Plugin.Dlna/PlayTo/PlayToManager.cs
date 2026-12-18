@@ -2,6 +2,7 @@ using System;
 using System.Globalization;
 using System.Linq;
 using System.Net.Http;
+using System.Text.RegularExpressions;
 using System.Threading;
 using System.Threading.Tasks;
 using Jellyfin.Data.Events;
@@ -22,7 +23,7 @@ namespace Jellyfin.Plugin.Dlna.PlayTo;
 /// <summary>
 /// Defines the <see cref="PlayToManager" />.
 /// </summary>
-public sealed class PlayToManager : IDisposable
+public sealed partial class PlayToManager : IDisposable
 {
     private readonly ILogger _logger;
     private readonly ISessionManager _sessionManager;
@@ -257,7 +258,9 @@ public sealed class PlayToManager : IDisposable
                 return;
             }
 
-            string deviceName = device.Properties.Name;
+            string deviceName = DlnaPlugin.Instance.Configuration.FormatSonosDeviceNames
+                ? FormatSonosDeviceName(device.Properties)
+                : device.Properties.Name;
 
             _sessionManager.UpdateDeviceName(sessionInfo.Id, deviceName);
 
@@ -330,4 +333,35 @@ public sealed class PlayToManager : IDisposable
 
         _disposed = true;
     }
+
+    /// <summary>
+    /// Reformats Sonos names to "Room - Model - IP".
+    /// The friendlyName is "IP - Model - RINCON_xxx" (S2) or "IP - Model" (S1); the room comes from roomName.
+    /// Devices that do not match this pattern or report no room keep their original name.
+    /// </summary>
+    /// <param name="properties">The device properties.</param>
+    /// <returns>The display name.</returns>
+    private static string FormatSonosDeviceName(DeviceInfo properties)
+    {
+        if (string.IsNullOrEmpty(properties.RoomName) || string.IsNullOrEmpty(properties.FriendlyName))
+        {
+            return properties.Name;
+        }
+
+        var match = SonosNameRegex().Match(properties.FriendlyName);
+        if (!match.Success)
+        {
+            return properties.Name;
+        }
+
+        return string.Format(
+            CultureInfo.InvariantCulture,
+            "{0} - {1} - {2}",
+            properties.RoomName,
+            match.Groups["model"].Value,
+            match.Groups["ip"].Value);
+    }
+
+    [GeneratedRegex(@"^(?<ip>\d{1,3}(?:\.\d{1,3}){3}) - (?<model>.+?)(?: - RINCON_[0-9A-Fa-f]+)?$")]
+    private static partial Regex SonosNameRegex();
 }
