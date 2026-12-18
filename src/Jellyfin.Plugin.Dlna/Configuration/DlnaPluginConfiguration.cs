@@ -41,7 +41,7 @@ public class DlnaPluginConfiguration : BasePluginConfiguration
 
     /// <summary>
     /// Gets or sets a value indicating whether Sonos device names are reformatted.
-    /// When enabled, a name like "IP - Model - RINCON_xxx Room" is shown as "Room - Model - IP".
+    /// When enabled, a name like "IP - Model - RINCON_xxx Room" (S2) or "IP - Model Room" (S1) is shown as "Room - Model - IP".
     /// </summary>
     public bool FormatSonosDeviceNames { get; set; }
 }

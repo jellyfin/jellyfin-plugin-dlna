@@ -1419,6 +1419,8 @@ public class Device : IDisposable
         var deviceProperties = new DeviceInfo()
         {
             Name = string.Join(' ', friendlyNames),
+            FriendlyName = name?.Value.Trim() ?? string.Empty,
+            RoomName = room?.Value.Trim() ?? string.Empty,
             BaseUrl = string.Format(CultureInfo.InvariantCulture, "http://{0}:{1}", url.Host, url.Port),
             BaseUri = GetDescriptionBaseUri(document, url),
             Services = GetServices(document)

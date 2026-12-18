@@ -19,6 +19,8 @@ public class DeviceInfo
     {
         UUID = string.Empty;
         Name = "Generic Device";
+        FriendlyName = string.Empty;
+        RoomName = string.Empty;
         ModelName = string.Empty;
         ModelNumber = string.Empty;
         ModelDescription = string.Empty;
@@ -39,6 +41,16 @@ public class DeviceInfo
     /// Gets or sets the name.
     /// </summary>
     public string Name { get; set; }
+
+    /// <summary>
+    /// Gets or sets the raw <c>friendlyName</c> reported in the device description.
+    /// </summary>
+    public string FriendlyName { get; set; }
+
+    /// <summary>
+    /// Gets or sets the <c>roomName</c> reported in the device description (e.g. by Sonos devices).
+    /// </summary>
+    public string RoomName { get; set; }
 
     /// <summary>
     /// Gets or sets the model name.

@@ -259,7 +259,7 @@ public sealed partial class PlayToManager : IDisposable
             }
 
             string deviceName = DlnaPlugin.Instance.Configuration.FormatSonosDeviceNames
-                ? FormatSonosDeviceName(device.Properties.Name)
+                ? FormatSonosDeviceName(device.Properties)
                 : device.Properties.Name;
 
             _sessionManager.UpdateDeviceName(sessionInfo.Id, deviceName);
@@ -335,32 +335,33 @@ public sealed partial class PlayToManager : IDisposable
     }
 
     /// <summary>
-    /// Reformats Sonos names "IP - Model - RINCON_xxx Room" to "Room - Model - IP".
-    /// Names that do not match this pattern are returned unchanged.
+    /// Reformats Sonos names to "Room - Model - IP".
+    /// The friendlyName is "IP - Model - RINCON_xxx" (S2) or "IP - Model" (S1); the room comes from roomName.
+    /// Devices that do not match this pattern or report no room keep their original name.
     /// </summary>
-    /// <param name="name">The name reported by the device.</param>
+    /// <param name="properties">The device properties.</param>
     /// <returns>The display name.</returns>
-    private static string FormatSonosDeviceName(string name)
+    private static string FormatSonosDeviceName(DeviceInfo properties)
     {
-        if (string.IsNullOrEmpty(name))
+        if (string.IsNullOrEmpty(properties.RoomName) || string.IsNullOrEmpty(properties.FriendlyName))
         {
-            return name;
+            return properties.Name;
         }
 
-        var match = SonosNameRegex().Match(name);
+        var match = SonosNameRegex().Match(properties.FriendlyName);
         if (!match.Success)
         {
-            return name;
+            return properties.Name;
         }
 
         return string.Format(
             CultureInfo.InvariantCulture,
             "{0} - {1} - {2}",
-            match.Groups["room"].Value,
+            properties.RoomName,
             match.Groups["model"].Value,
             match.Groups["ip"].Value);
     }
 
-    [GeneratedRegex(@"^(?<ip>\d{1,3}(?:\.\d{1,3}){3}) - (?<model>.+?) - RINCON_[0-9A-Fa-f]+ (?<room>.+)$")]
+    [GeneratedRegex(@"^(?<ip>\d{1,3}(?:\.\d{1,3}){3}) - (?<model>.+?)(?: - RINCON_[0-9A-Fa-f]+)?$")]
     private static partial Regex SonosNameRegex();
 }
