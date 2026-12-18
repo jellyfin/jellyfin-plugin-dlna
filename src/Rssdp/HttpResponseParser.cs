@@ -66,7 +66,8 @@ namespace Rssdp.Infrastructure
                 throw new ArgumentNullException(nameof(message));
             }
 
-            var parts = data.Split(' ');
+            // Split into at most three parts, so a reason phrase with spaces such as "Not Found" stays whole.
+            var parts = data.Split(' ', 3);
             if (parts.Length < 2)
             {
                 throw new ArgumentException("data status line is invalid. Insufficient status parts.", nameof(data));

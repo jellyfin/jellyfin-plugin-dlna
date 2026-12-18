@@ -118,15 +118,18 @@ public class HttpRequestParserTests
         Assert.Equal(string.Empty, Header(message, "X-TEST"));
     }
 
-    // Skipped on purpose: this records a known parser gap. HTTP headers end with a blank line, but
-    // some devices leave it off. The parser then drops the last header, here NTS. Remove the Skip
-    // once the parser is fixed.
-    [Fact(Skip = "Known gap: without the closing blank line the last header is dropped (ParseHeaders stops one line early).")]
-    public void MissingClosingBlankLine_StillReadsLastHeader()
+    // HTTP headers end with a blank line, but some devices leave it off. The last header must
+    // still be read. Before the fix the parser stopped one line early and dropped it, here NTS.
+    [Theory]
+    [InlineData("NOTIFY * HTTP/1.1\r\nHOST: 239.255.255.250:1900\r\nNTS: ssdp:alive")]
+    [InlineData("NOTIFY * HTTP/1.1\r\nHOST: 239.255.255.250:1900\r\nNTS: ssdp:alive\r\n")]
+    [InlineData("NOTIFY * HTTP/1.1\nHOST: 239.255.255.250:1900\nNTS: ssdp:alive")]
+    public void MissingClosingBlankLine_StillReadsLastHeader(string data)
     {
-        var message = new HttpRequestParser().Parse("NOTIFY * HTTP/1.1\r\nHOST: 239.255.255.250:1900\r\nNTS: ssdp:alive");
+        var message = new HttpRequestParser().Parse(data);
 
         Assert.Equal("ssdp:alive", Header(message, "NTS"));
+        Assert.Equal("239.255.255.250:1900", Header(message, "HOST"));
     }
 
     // A null message is a programming error and throws ArgumentNullException.

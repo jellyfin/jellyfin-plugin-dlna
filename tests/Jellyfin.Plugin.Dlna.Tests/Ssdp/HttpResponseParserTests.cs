@@ -53,15 +53,26 @@ public class HttpResponseParserTests
         Assert.Equal(HttpStatusCode.NotFound, message.StatusCode);
     }
 
-    // Skipped on purpose: this records a known parser gap. The parser keeps only the first word of
-    // the reason phrase, so Not Found becomes Not. The plugin doesn't read the reason phrase today,
-    // so the gap is low risk. Remove the Skip once the parser is fixed.
-    [Fact(Skip = "Known gap: only the first word of the reason phrase is kept, so \"Not Found\" becomes \"Not\".")]
-    public void MultiWordReasonPhrase_IsKeptWhole()
+    // A reason phrase can have several words. Before the fix only the first word was kept, so
+    // Not Found became Not.
+    [Theory]
+    [InlineData("HTTP/1.1 404 Not Found\r\n\r\n", "Not Found")]
+    [InlineData("HTTP/1.1 412 Precondition Failed\r\n\r\n", "Precondition Failed")]
+    [InlineData("HTTP/1.1 200 OK\r\n\r\n", "OK")]
+    public void MultiWordReasonPhrase_IsKeptWhole(string data, string expected)
     {
-        using var message = new HttpResponseParser().Parse("HTTP/1.1 404 Not Found\r\n\r\n");
+        using var message = new HttpResponseParser().Parse(data);
 
-        Assert.Equal("Not Found", message.ReasonPhrase);
+        Assert.Equal(expected, message.ReasonPhrase);
+    }
+
+    // A search response without the closing blank line still keeps its last header.
+    [Fact]
+    public void MissingClosingBlankLine_StillReadsLastHeader()
+    {
+        using var message = new HttpResponseParser().Parse("HTTP/1.1 200 OK\r\nST: upnp:rootdevice\r\nUSN: uuid:1234::upnp:rootdevice");
+
+        Assert.Equal("uuid:1234::upnp:rootdevice", Header(message, "USN"));
     }
 
     // A null message is a programming error and throws ArgumentNullException.
