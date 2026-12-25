@@ -112,7 +112,9 @@ public class AudioHelper
                 cancellationTokenSource.Token)
             .ConfigureAwait(false);
 
+#pragma warning disable CS0618 // Type or member is obsolete
         if (streamingRequest.Static && state.DirectStreamProvider is not null)
+#pragma warning restore CS0618
         {
             StreamingHelpers.AddDlnaHeaders(state, _httpContextAccessor.HttpContext.Response.Headers, true, streamingRequest.StartTimeTicks, _httpContextAccessor.HttpContext.Request, _dlnaManager);
 

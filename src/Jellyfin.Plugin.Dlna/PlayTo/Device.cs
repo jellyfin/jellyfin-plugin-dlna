@@ -1349,7 +1349,7 @@ public class Device : IDisposable
             return resolved.ToString();
         }
 
-        if (!url.StartsWith('/'))
+        if (!url.StartsWith('/', StringComparison.Ordinal))
         {
             url = "/" + url;
         }
@@ -1500,7 +1500,7 @@ public class Device : IDisposable
         if (!string.IsNullOrEmpty(urlBase) && Uri.TryCreate(urlBase, UriKind.Absolute, out var baseUri))
         {
             // URLBase denotes a directory and is specified to end with a slash, but not all devices honor that.
-            if (!baseUri.AbsolutePath.EndsWith('/'))
+            if (!baseUri.AbsolutePath.EndsWith('/', StringComparison.Ordinal))
             {
                 baseUri = new Uri(baseUri, baseUri.AbsolutePath + "/");
             }

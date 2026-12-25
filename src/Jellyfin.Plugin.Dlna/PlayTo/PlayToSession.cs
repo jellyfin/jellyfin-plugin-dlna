@@ -458,8 +458,8 @@ public class PlayToSession : ISessionController, IDisposable
         _logger.LogDebug("{0} - Received PlayRequest: {1}", _session.DeviceName, command.PlayCommand);
 
         var user = command.ControllingUserId.IsEmpty()
-            ? null :
-            _userManager.GetUserById(command.ControllingUserId);
+            ? null
+            : _userManager.GetUserById(command.ControllingUserId);
 
         var profile = GetProfile();
 
@@ -657,7 +657,7 @@ public class PlayToSession : ISessionController, IDisposable
         DlnaDeviceProfile profile)
     {
         var mediaSources = item is IHasMediaSources
-            ? _mediaSourceManager.GetStaticMediaSources(item, true, user).ToArray()
+            ? _mediaSourceManager.GetStaticMediaSources(item, user).ToArray()
             : [];
 
         var playlistItem = GetPlaylistItem(item, mediaSources, profile, _session.DeviceId, mediaSourceId, audioStreamIndex, subtitleStreamIndex);
@@ -1070,7 +1070,7 @@ public class PlayToSession : ISessionController, IDisposable
 
             if (_mediaSourceManager is not null)
             {
-                _mediaSource = await _mediaSourceManager.GetMediaSource(Item, MediaSourceId, LiveStreamId, false, cancellationToken).ConfigureAwait(false);
+                _mediaSource = await _mediaSourceManager.GetMediaSource(Item, MediaSourceId, LiveStreamId, cancellationToken).ConfigureAwait(false);
             }
 
             return _mediaSource;

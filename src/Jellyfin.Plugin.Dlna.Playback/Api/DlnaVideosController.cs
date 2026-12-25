@@ -263,7 +263,9 @@ public class DlnaVideosController : ControllerBase
                 cancellationTokenSource.Token)
             .ConfigureAwait(false);
 
+#pragma warning disable CS0618 // Type or member is obsolete
         if (@static.HasValue && @static.Value && state.DirectStreamProvider is not null)
+#pragma warning restore CS0618
         {
             StreamingHelpers.AddDlnaHeaders(state, Response.Headers, true, state.Request.StartTimeTicks, Request, _dlnaManager);
 
