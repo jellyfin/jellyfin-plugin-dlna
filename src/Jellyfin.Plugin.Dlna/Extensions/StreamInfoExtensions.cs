@@ -90,13 +90,13 @@ public static class StreamInfoExtensions
     {
         var list = new List<NameValuePair>();
 
-        string audioCodecs = item.AudioCodecs.Count == 0 ?
-            string.Empty :
-            string.Join(',', item.AudioCodecs);
+        string audioCodecs = item.AudioCodecs.Count == 0
+            ? string.Empty
+            : string.Join(',', item.AudioCodecs);
 
-        string videoCodecs = item.VideoCodecs.Count == 0 ?
-            string.Empty :
-            string.Join(',', item.VideoCodecs);
+        string videoCodecs = item.VideoCodecs.Count == 0
+            ? string.Empty
+            : string.Join(',', item.VideoCodecs);
 
         list.Add(new NameValuePair("DeviceProfileId", item.DeviceProfileId ?? string.Empty));
         list.Add(new NameValuePair("DeviceId", item.DeviceId ?? string.Empty));
@@ -163,9 +163,9 @@ public static class StreamInfoExtensions
 
         list.Add(new NameValuePair("Tag", item.MediaSource?.ETag ?? string.Empty));
 
-        string subtitleCodecs = item.SubtitleCodecs.Count == 0 ?
-            string.Empty :
-            string.Join(",", item.SubtitleCodecs);
+        string subtitleCodecs = item.SubtitleCodecs.Count == 0
+            ? string.Empty
+            : string.Join(",", item.SubtitleCodecs);
 
         list.Add(new NameValuePair("SubtitleCodec", item.SubtitleStreamIndex.HasValue && item.SubtitleDeliveryMethod == SubtitleDeliveryMethod.Embed ? subtitleCodecs : string.Empty));
 

@@ -177,7 +177,7 @@ namespace Rssdp.Infrastructure
                     for (int segmentIndex = 0; segmentIndex < segments.Length; segmentIndex++)
                     {
                         var segment = segments[segmentIndex];
-                        if (segment.Trim().StartsWith('\\'))
+                        if (segment.Trim().StartsWith('\\', StringComparison.Ordinal))
                         {
                             segment = CombineQuotedSegments(segments, ref segmentIndex, segment);
                         }
@@ -201,7 +201,7 @@ namespace Rssdp.Infrastructure
             {
                 if (trimmedSegment == "\"\"" ||
                     (
-                        trimmedSegment.EndsWith('\\')
+                        trimmedSegment.EndsWith('\\', StringComparison.Ordinal)
                         && !trimmedSegment.EndsWith("\"\"", StringComparison.OrdinalIgnoreCase)
                         && !trimmedSegment.EndsWith("\\\"", StringComparison.OrdinalIgnoreCase))
                     )
@@ -217,7 +217,7 @@ namespace Rssdp.Infrastructure
             }
 
             segmentIndex = segments.Length;
-            if (trimmedSegment.StartsWith('\\') && trimmedSegment.EndsWith('\\'))
+            if (trimmedSegment.StartsWith('\\', StringComparison.Ordinal) && trimmedSegment.EndsWith('\\', StringComparison.Ordinal))
             {
                 return trimmedSegment[1..^1];
             }

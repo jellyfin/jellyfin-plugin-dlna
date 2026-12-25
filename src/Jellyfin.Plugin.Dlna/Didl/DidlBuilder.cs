@@ -278,7 +278,7 @@ public class DidlBuilder
 
         try
         {
-            var sources = _mediaSourceManager.GetStaticMediaSources(item, true, _user);
+            var sources = _mediaSourceManager.GetStaticMediaSources(item, _user);
 
             var options = new MediaOptions
             {
