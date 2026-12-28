@@ -1213,7 +1213,9 @@ public class Device : IDisposable
 
         var url = container.GetValue(UPnpNamespaces.Res);
 
-        if (string.IsNullOrWhiteSpace(url))
+        // Kodi reports the res URL without its query string, TrackURI still carries it
+        if (string.IsNullOrWhiteSpace(url)
+            || trackUri?.StartsWith(url + "?", StringComparison.Ordinal) == true)
         {
             url = trackUri;
         }
